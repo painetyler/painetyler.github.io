@@ -1,0 +1,185 @@
+{
+  "page_title": "MOOS-IvP-Multi: multi-agent autonomy for MOOS-IvP",
+  "title": "MOOS-IvP-Multi",
+  "subtitle": "A suite of multi-agent autonomy algorithms for MOOS-IvP",
+  "author": "Tyler Paine, PhD, PE · Research Scientist, MIT Marine Autonomy Lab, Department of Mechanical Engineering · <a href=\"mailto:tpaine@mit.edu\">tpaine@mit.edu</a>",
+  "home_link": {
+    "text": "← painetyler.github.io",
+    "href": "/"
+  },
+  "pdf_link_text": "Download the PDF",
+  "pdf_filename": "MOOS-IvP-Multi_summary.pdf",
+  "intro": "MOOS-IvP-Multi is a suite of C++ MOOS applications, IvP Helm behaviors, and libraries that let groups of robots make decisions together. Complex collaborative autonomy is built from a combination of simpler algorithms, and this suite provides them in four core areas. Every algorithm is distributed or decentralized, with no central planner, and designed to keep working when communication is limited. The modules layer on the open-source <a href=\"https://oceanai.mit.edu/moos-ivp\">MOOS-IvP</a> autonomy software, so vehicles that already run MOOS-IvP can add capabilities one module at a time. Most applications involve marine surface vehicles, but the algorithms apply to robots in many domains. MOOS-IvP-Multi complements the MOOS-IvP Swarm Toolbox (M. Benjamin, MIT). The two can be used together for an even broader set of multi-vehicle capabilities.",
+  "versions": [
+    {
+      "name": "Version 1",
+      "dates": "2023–2025",
+      "text": "Combinatorial task allocation, a control barrier function safety filter, communication network discovery and maintenance, and team allocation with nonlinear opinion dynamics."
+    },
+    {
+      "name": "Version 2",
+      "dates": "2024–2026",
+      "text": "Adds discrete consensus protocols, a reachable-set collision lookout, decentralized team rosters, and cooperative search with Monte Carlo tree search."
+    }
+  ],
+  "at_a_glance": [
+    "<b>Explainable multi-agent autonomy algorithms</b>, developed for marine applications and tested on unmanned surface vehicles",
+    "<b>All algorithms are distributed or decentralized</b>, with defined fallback behavior during a communication blackout",
+    "<b>Based on original research</b>: some published in top peer-reviewed robotics and control journals and conferences (e.g., <a href=\"https://ieeexplore.ieee.org/document/11731810\">IEEE T-RO</a>, <a href=\"https://ieeexplore.ieee.org/abstract/document/10611032\">ICRA</a>, and <a href=\"https://ieeexplore.ieee.org/abstract/document/10886010\">CDC</a>), some not yet published, with two patents pending",
+    "<b>20k</b> lines of C++ (sloccount), about <b>4.7 work-years</b> of development (COCOMO estimate)",
+    "<b>21 modules</b>: 15 MOOS apps, 2 IvP Helm behaviors, and 4 libraries",
+    "Extensive testing in simulation: <b>100,000+ randomized encounters</b> for the CBF safety filter, and <b>2,000+ unit tests</b> used during development (the unit tests are not included in the release)",
+    "Safety apps proven on real vehicles: <b>pCBF</b> on <b>4 different models of USVs (13 vehicles total)</b> over <b>1+ years</b>, and <b>pLookout</b> on <b>2 different models of USVs (11 vehicles total)</b> over <b>2+ years</b>. Many other components have also been tested in the field."
+  ],
+  "capabilities_heading": "Capabilities",
+  "image_note_web": "Animations show simulated capabilities. <span class=\"tag v2\">V2</span> marks capabilities new in Version 2. Click an animation to view it full size.",
+  "image_note_pdf": "Images are stills from simulation illustrating capabilities. <span class=\"tag v2\" style=\"font-style:normal\">V2</span> marks capabilities new in Version 2. Animated versions are on the web page.",
+  "problems_label": "Problems it solves:",
+  "missions_label": "Example missions:",
+  "groups": [
+    {
+      "title": "1. Safety in large groups",
+      "problems": "Keeps every vehicle clear of every other vehicle in crowded, multi-vehicle encounters that COLREGS-based behaviors were never designed for.",
+      "rows": [
+        {
+          "image": "cbf",
+          "has_gif": true,
+          "name": "Control barrier function (CBF) safety filter",
+          "modules": "pCBF",
+          "module_note": "(extends the publicly available <a href=\"https://github.com/mit-ll-trusted-autonomy/pCBF\">pCBF</a>; this is the maintained version)",
+          "version": "V1",
+          "description": "The last-resort safety layer. It wraps the IvP Helm and the low-level controller in a safety filter. Each cycle it solves a small quadratic program that minimally changes any unsafe rudder or thrust command, so the vehicle stays clear of every nearby vehicle at once, including contacts that do not share their intent. Built for complex “in extremis” situations with many vehicles. New vehicle models can be added through a common CBF base class. Tested on 13 USVs of 4 different models over more than a year.",
+          "missions": [
+            "in extremis encounters",
+            "crowded harbors",
+            "formations and escorts",
+            "vehicle recovery"
+          ]
+        },
+        {
+          "image": "lookout",
+          "has_gif": true,
+          "name": "Reachable-set collision lookout",
+          "modules": "pLookout",
+          "module_note": "",
+          "version": "V2",
+          "description": "Provides the initial warning, before the CBF safety filter needs to act. It predicts the set of positions that own ship and each contact could reach over a short time horizon, using the current speed and the projected turn. If the sets overlap, it posts configurable warning flags (for example, to slow down or alert an operator) until the conflict clears. Reachable sets are configured from field tests of each vessel’s dynamics. Tested on 11 USVs of 2 different models over more than two years.",
+          "missions": [
+            "early warnings",
+            "supervised fleets",
+            "near crewed boats and piers",
+            "autonomy testing"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. Collaborative allocation and search",
+      "problems": "Puts the right vehicle on the right task and covers a search area as a team, and keeps doing so as conditions change mid-mission.",
+      "rows": [
+        {
+          "image": "alloc",
+          "has_gif": true,
+          "name": "Decentralized combinatorial optimization for task allocation",
+          "modules": "pGroupComboAlloc",
+          "module_note": "",
+          "version": "V1",
+          "description": "Matches N teammates to M target locations so that the total team cost is as low as possible. Every vehicle solves the same assignment from shared state, so the team agrees without a central planner, and the assignment updates as targets and vehicles move. Handles more targets than vehicles and more vehicles than targets.",
+          "missions": [
+            "survey assignments",
+            "tracking or intercepting contacts",
+            "asset protection",
+            "re-tasking"
+          ]
+        },
+        {
+          "image": "search",
+          "has_gif": true,
+          "name": "Cooperative adaptive search and sampling",
+          "modules": "pMCTSPlanner, pMultiGridFuser",
+          "module_note": "",
+          "version": "V2",
+          "description": "Each vehicle builds a map of where the reward is, fusing in its neighbors’ maps. Paths are planned with a robust, scalable Monte Carlo tree search over turn-limited maneuvers, for one vehicle or jointly with its nearest teammates, with built-in collision and passing rules. Keeps working through communication blackouts.",
+          "missions": [
+            "search and rescue",
+            "environmental sampling",
+            "mine countermeasures",
+            "surveillance"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "3. Communication maintenance and team awareness",
+      "problems": "Keeps the team’s communication network connected and tells every vehicle exactly who is on its team.",
+      "rows": [
+        {
+          "image": "network",
+          "has_gif": true,
+          "name": "Network discovery and connectivity maintenance",
+          "modules": "pNetworkDiscovery, pNetworkMaintainer, BHV_MaintainNetwork, uNetworkViz, uFldNetworkEval",
+          "module_note": "",
+          "version": "V1",
+          "description": "Each vehicle reconstructs the communication network of the whole team, and the full team roster, by relaying network reports across multiple hops, even when it cannot hear every teammate. It identifies the weak links the network depends on, and a helm behavior maneuvers the vehicle to keep those links. Includes tools to visualize the network and to check each vehicle’s graph against ground truth.",
+          "missions": [
+            "relay chains to a host ship or shore",
+            "beyond-line-of-sight operations",
+            "dispersed fleets"
+          ]
+        },
+        {
+          "image": "rosters",
+          "has_gif": true,
+          "name": "Decentralized team rosters",
+          "modules": "uTeamStructure",
+          "module_note": "",
+          "version": "V2",
+          "description": "A user-specified logic tree sets each vehicle’s own team membership, including teams within teams (for example TEAM1 : ALPHA_PLATOON : ELEMENT_1). Vehicles share and relay team reports, and every vehicle reconstructs the roster of every team, so other apps and behaviors can act on it.",
+          "missions": [
+            "multi-team missions",
+            "vehicles joining or leaving",
+            "mixed fleets",
+            "operator awareness"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "4. Collective decision-making with a family of consensus protocols",
+      "problems": "Brings the whole group to a decision quickly, even when communication is limited.",
+      "rows": [
+        {
+          "image": "opinion",
+          "has_gif": true,
+          "name": "Continuous consensus and dissensus (nonlinear opinion dynamics)",
+          "modules": "pOpinionManager, pFlocker, BHV_Flocking",
+          "module_note": "",
+          "version": "V1",
+          "description": "Rapid distributed decisions over coupled or ranked options using second-order joint optimization, such as dividing a group into teams for different tasks. Each vehicle updates its opinions from local observations and its neighbors’ opinions, so the method works even when some vehicles cannot observe all costs, which reduces communication. The flocking behavior handles the common special case of consensus on speed and heading.",
+          "missions": [
+            "splitting a fleet across roles",
+            "patrol sectors",
+            "re-tasking",
+            "group transits"
+          ]
+        },
+        {
+          "image": "consensus",
+          "has_gif": true,
+          "name": "Discrete consensus protocols",
+          "modules": "pConsensusManager, uAsyncConsStarter, iConsBroker",
+          "module_note": "",
+          "version": "V2",
+          "description": "Runs a family of protocols such as best-of-N, minimum cost, averaging, and agreement. Run conditions, active flags, and end flags are configurable, and many protocols can run at the same time. At any time during a mission, any vehicle, or an operator at a command station, can start a protocol, and vehicles that receive it join automatically. Participation in a protocol can be conditioned on capability and capacity, and protocols can be chained together so the group can carry out complex branching logic.",
+          "missions": [
+            "readiness checks",
+            "choosing a responder",
+            "rendezvous choice",
+            "operator-led decisions"
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "For more information about access to MOOS-IvP-Multi, contact the <a href=\"https://tlo.mit.edu\">MIT Technology Licensing Office (tlo.mit.edu)</a> or the author."
+}
